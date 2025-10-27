@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Form Input Data Kecamatan</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <style>
+        /* --- Pengaturan Dasar (Mode Terang/Default) --- */
+        html, body {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+            background-color: #f4f4f4; color: #333;
+            overflow: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        #map {
+            position: fixed; top: 0; left: 0;
+            width: 100vw; height: 100vh; z-index: 1;
+        }
+        .content-overlay {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; z-index: 2;
+            overflow-y: auto; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; /* Memusatkan form */
+            padding: 20px; box-sizing: border-box;
+        }
+
+        /* --- BARU: CSS untuk Kontainer Form --- */
+        .form-container {
+            width: 90%;
+            max-width: 450px; /* Lebar ideal untuk form */
+            padding: 2em;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(0, 123, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 123, 255, 0.2);
+            border-radius: 10px;
+            transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        h2 {
+            text-align: center;
+            margin-bottom: 1em;
+            margin-top: 0; /* Hapus margin atas */
+            color: #007BFF;
+            text-shadow: 0 0 8px rgba(0,123,255,0.7), 0 0 3px #fff;
+        }
+
+        /* --- BARU: CSS untuk Elemen Form --- */
+        label {
+            display: block;
+            margin-bottom: 0.5em;
+            font-weight: bold;
+            color: #444; /* Sedikit lebih gelap dari teks biasa */
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 0.8em;
+            margin-bottom: 1.2em;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box; /* Penting untuk padding */
+            background-color: rgba(255, 255, 255, 0.7);
+            color: #333;
+            transition: all 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: #007BFF;
+            box-shadow: 0 0 5px rgba(0,123,255,0.5);
+            outline: none;
+        }
+
+        /* Tombol Submit disamakan dengan tombol "Kembali" */
+        input[type="submit"] {
+            width: 100%;
+            display: inline-block; padding: 12px 25px;
+            background-color: transparent; border: 2px solid #007BFF;
+            color: #007BFF; text-decoration: none; border-radius: 5px;
+            transition: all 0.3s ease; font-weight: bold;
+            text-transform: uppercase; letter-spacing: 1px;
+            text-shadow: 0 0 5px rgba(0,123,255,0.5);
+            cursor: pointer;
+            font-size: 1em;
+        }
+        input[type="submit"]:hover {
+            background-color: #007BFF; color: #ffffff;
+            box-shadow: 0 0 15px #007BFF;
+        }
+
+        /* Pesan Error */
+        #informasi {
+            color: #721c24; /* Merah gelap */
+            text-align: center;
+            margin-top: 1em;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        /* --- CSS Untuk Mode Switch (Sama) --- */
+        .theme-switch-wrapper {
+            position: absolute; top: 20px; right: 40px; z-index: 10;
+            display: flex; align-items: center;
+        }
+        .theme-switch-label {
+            margin-right: 10px; font-size: 0.9em; font-weight: bold; color: #555;
+        }
+        .theme-switch {
+            position: relative; display: inline-block;
+            width: 60px; height: 34px;
+        }
+        .theme-switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 26px; width: 26px;
+            left: 4px; bottom: 4px; background-color: white;
+            transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #00BFFF; }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        /* --- CSS Untuk Dark Mode (Sama) --- */
+        body.dark-mode { background-color: #0a0a0a; color: #f0f0f0; }
+        .dark-mode .theme-switch-label { color: #f0f0f0; }
+        .dark-mode .form-container {
+            background-color: rgba(10, 20, 40, 0.9);
+            border: 1px solid rgba(0, 191, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.2);
+        }
+        .dark-mode h2 {
+            color: #00BFFF;
+            text-shadow: 0 0 10px #00BFFF, 0 0 20px #00BFFF, 0 0 5px #fff;
+        }
+        .dark-mode label {
+            color: #ccc;
+        }
+        .dark-mode input[type="text"] {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-color: rgba(0, 191, 255, 0.5);
+            color: #f0f0f0;
+        }
+        .dark-mode input[type="text"]:focus {
+            border-color: #00BFFF;
+            box-shadow: 0 0 5px rgba(0,191,255,0.5);
+        }
+        .dark-mode input[type="submit"] {
+            border-color: #00BFFF; color: #00BFFF;
+            text-shadow: 0 0 5px rgba(0,191,255,0.5);
+        }
+        .dark-mode input[type="submit"]:hover {
+            background-color: #00BFFF; color: #0a0a0a;
+            box-shadow: 0 0 15px #00BFFF;
+        }
+        .dark-mode #informasi {
+            color: #f44336; /* Merah terang */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="map"></div>
+    
+    <div class="content-overlay">
+
+        <div class="theme-switch-wrapper">
+            <span class="theme-switch-label">Mode Gelap</span>
+            <label class="theme-switch" for="theme-toggle">
+                <input type="checkbox" id="theme-toggle" />
+                <span class="slider round"></span>
+            </label>
+        </div>
+
+        <div class="form-container">
+            <h2>Form Input Data</h2>
+            <form action="input.php" onsubmit="return validateForm()" method="post">
+                <label for="kec">Kecamatan:</label>
+                <input type="text" id="kec" name="kecamatan" value="">
+                
+                <label for="long">Longitude:</label>
+                <input type="text" id="long" name="longitude" value="">
+                
+                <label for="lat">Latitude:</label>
+                <input type="text" id="lat" name="latitude" value="">
+                
+                <label for="luas">Luas (km²):</label>
+                <input type="text" id="luas" name="luas" value="">
+                
+                <label for="jml_ppdk">Jumlah Penduduk:</label>
+                <input type="text" id="jml_ppdk" name="jumlah_penduduk" value="">
+                
+                <input type="submit" value="Submit Data">
+            </form>
+            <p id="informasi"></p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- LOGIKA MODE SWITCH ---
+        var lightLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 19
+        });
+        var darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd', maxZoom: 20
+        });
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        const themeLabel = document.querySelector('.theme-switch-label');
+        var map = L.map('map').setView([-7.7956, 110.3695], 10);
+        const savedTheme = localStorage.getItem('theme');
+
+        if (savedTheme === 'dark') {
+            body.classList.add('dark-mode');
+            themeToggle.checked = true;
+            darkLayer.addTo(map);
+            themeLabel.textContent = "Mode Gelap";
+        } else {
+            body.classList.remove('dark-mode');
+            themeToggle.checked = false;
+            lightLayer.addTo(map);
+            themeLabel.textContent = "Mode Terang";
+        }
+        themeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                body.classList.add('dark-mode');
+                map.removeLayer(lightLayer);
+                map.addLayer(darkLayer);
+                localStorage.setItem('theme', 'dark');
+                themeLabel.textContent = "Mode Gelap";
+            } else {
+                body.classList.remove('dark-mode');
+                map.removeLayer(darkLayer);
+                map.addLayer(lightLayer);
+                localStorage.setItem('theme', 'light');
+                themeLabel.textContent = "Mode Terang";
+            }
+        });
+        // --- Logika untuk menampilkan marker tidak diperlukan di halaman ini ---
+        
+        
+        // --- FUNGSI VALIDASI FORM (DIPERBAIKI) ---
+        function validateForm() {
+            let kec = document.getElementById("kec").value;
+            let long = document.getElementById("long").value;
+            let lat = document.getElementById("lat").value;
+            let luas = document.getElementById("luas").value;
+            let jml_ppdk = document.getElementById("jml_ppdk").value;
+            let text = "";
+
+            if (!kec || !long || !lat || !luas || !jml_ppdk) {
+                text = "Semua field wajib diisi!";
+            } else if (isNaN(long)) {
+                text = "Longitude harus berupa angka.";
+            } else if (isNaN(lat)) {
+                text = "Latitude harus berupa angka.";
+            } else if (isNaN(luas) || luas < 1) {
+                text = "Luas harus berupa angka positif.";
+            } else if (isNaN(jml_ppdk) || jml_ppdk < 0) {
+                text = "Jumlah Penduduk harus berupa angka (minimal 0).";
+            }
+
+            document.getElementById("informasi").innerHTML = text;
+            
+            if (text !== "") {
+                return false; // Menghentikan pengiriman form jika ada error
+            }
+            return true; // Melanjutkan pengiriman form
+        }
+    </script>
+</body>
+</html>
