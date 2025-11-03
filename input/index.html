@@ -7,52 +7,58 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <style>
-        /* --- Pengaturan Dasar (Mode Terang/Default) --- */
+        /* --- Pengaturan Dasar & Font --- */
         html, body {
-            margin: 0; padding: 0; height: 100%; width: 100%;
-            font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
-            background-color: #f4f4f4; color: #333;
-            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            background-color: #f4f4f4; 
+            color: #333; 
             transition: background-color 0.3s, color 0.3s;
         }
+
+        /* --- Layout Baru: Peta di Atas --- */
         #map {
-            position: fixed; top: 0; left: 0;
-            width: 100vw; height: 100vh; z-index: 1;
-        }
-        .content-overlay {
-            position: absolute; top: 0; left: 0;
-            width: 100%; height: 100%; z-index: 2;
-            overflow-y: auto; display: flex; flex-direction: column;
-            align-items: center; justify-content: center; /* Memusatkan form */
-            padding: 20px; box-sizing: border-box;
+            width: 100%;
+            height: 40vh; /* Sedikit lebih pendek untuk halaman form */
+            border-bottom: 1px solid #ddd;
         }
 
-        /* --- BARU: CSS untuk Kontainer Form --- */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+            box-sizing: border-box;
+        }
+
+        /* --- Kontainer Form --- */
         .form-container {
             width: 90%;
-            max-width: 450px; /* Lebar ideal untuk form */
+            max-width: 450px;
             padding: 2em;
-            background-color: rgba(255, 255, 255, 0.9);
-            border: 1px solid rgba(0, 123, 255, 0.3);
-            box-shadow: 0 0 20px rgba(0, 123, 255, 0.2);
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
             border-radius: 10px;
-            transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+            margin-top: 0; /* Dihapus karena .main-content sudah memberi padding */
         }
         
         h2 {
             text-align: center;
             margin-bottom: 1em;
-            margin-top: 0; /* Hapus margin atas */
-            color: #007BFF;
-            text-shadow: 0 0 8px rgba(0,123,255,0.7), 0 0 3px #fff;
+            margin-top: 0;
+            color: #333;
+            font-weight: 500;
         }
 
-        /* --- BARU: CSS untuk Elemen Form --- */
+        /* --- Elemen Form --- */
         label {
             display: block;
             margin-bottom: 0.5em;
-            font-weight: bold;
-            color: #444; /* Sedikit lebih gelap dari teks biasa */
+            font-weight: 500;
+            color: #444;
         }
         input[type="text"] {
             width: 100%;
@@ -60,118 +66,97 @@
             margin-bottom: 1.2em;
             border: 1px solid #ccc;
             border-radius: 5px;
-            box-sizing: border-box; /* Penting untuk padding */
-            background-color: rgba(255, 255, 255, 0.7);
+            box-sizing: border-box;
+            background-color: #fff;
             color: #333;
             transition: all 0.3s;
         }
         input[type="text"]:focus {
             border-color: #007BFF;
-            box-shadow: 0 0 5px rgba(0,123,255,0.5);
+            box-shadow: 0 0 5px rgba(0,123,255,0.2);
             outline: none;
         }
 
-        /* Tombol Submit disamakan dengan tombol "Kembali" */
-        input[type="submit"] {
+        /* --- Tombol --- */
+        input[type="submit"], a.back-button {
             width: 100%;
-            display: inline-block; padding: 12px 25px;
-            background-color: transparent; border: 2px solid #007BFF;
-            color: #007BFF; text-decoration: none; border-radius: 5px;
-            transition: all 0.3s ease; font-weight: bold;
-            text-transform: uppercase; letter-spacing: 1px;
-            text-shadow: 0 0 5px rgba(0,123,255,0.5);
+            display: inline-block; 
+            padding: 12px 25px;
+            background-color: #007BFF;
+            border: 2px solid #007BFF;
+            color: #ffffff;
+            text-decoration: none; 
+            border-radius: 8px;
+            transition: all 0.3s ease; 
+            font-weight: 500;
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
             cursor: pointer;
             font-size: 1em;
+            box-sizing: border-box;
+            text-align: center;
+            margin-top: 10px;
         }
-        input[type="submit"]:hover {
-            background-color: #007BFF; color: #ffffff;
-            box-shadow: 0 0 15px #007BFF;
+        input[type="submit"]:hover, a.back-button:hover {
+            background-color: #0056b3; 
+            border-color: #0056b3;
+        }
+        a.back-button {
+            background-color: transparent;
+            color: #007BFF;
+        }
+        a.back-button:hover {
+            background-color: #f0f0f0;
+            color: #0056b3;
         }
 
         /* Pesan Error */
         #informasi {
-            color: #721c24; /* Merah gelap */
+            color: #dc3545;
             text-align: center;
             margin-top: 1em;
-            font-weight: bold;
+            font-weight: 500;
             font-size: 0.9em;
         }
         
-        /* --- CSS Untuk Mode Switch (Sama) --- */
-        .theme-switch-wrapper {
-            position: absolute; top: 20px; right: 40px; z-index: 10;
-            display: flex; align-items: center;
-        }
-        .theme-switch-label {
-            margin-right: 10px; font-size: 0.9em; font-weight: bold; color: #555;
-        }
-        .theme-switch {
-            position: relative; display: inline-block;
-            width: 60px; height: 34px;
-        }
+        /* --- Mode Switch --- */
+        .theme-switch-wrapper { position: fixed; top: 15px; right: 20px; z-index: 10; display: flex; align-items: center; }
+        .theme-switch-label { margin-right: 10px; font-size: 0.9em; font-weight: 500; color: #555; }
+        .theme-switch { position: relative; display: inline-block; width: 50px; height: 28px; }
         .theme-switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #ccc; transition: .4s; border-radius: 34px;
-        }
-        .slider:before {
-            position: absolute; content: ""; height: 26px; width: 26px;
-            left: 4px; bottom: 4px; background-color: white;
-            transition: .4s; border-radius: 50%;
-        }
-        input:checked + .slider { background-color: #00BFFF; }
-        input:checked + .slider:before { transform: translateX(26px); }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 28px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #007BFF; }
+        input:checked + .slider:before { transform: translateX(22px); }
 
-        /* --- CSS Untuk Dark Mode (Sama) --- */
-        body.dark-mode { background-color: #0a0a0a; color: #f0f0f0; }
+        /* --- Dark Mode --- */
+        body.dark-mode { background-color: #181818; color: #f0f0f0; }
         .dark-mode .theme-switch-label { color: #f0f0f0; }
-        .dark-mode .form-container {
-            background-color: rgba(10, 20, 40, 0.9);
-            border: 1px solid rgba(0, 191, 255, 0.3);
-            box-shadow: 0 0 20px rgba(0, 191, 255, 0.2);
-        }
-        .dark-mode h2 {
-            color: #00BFFF;
-            text-shadow: 0 0 10px #00BFFF, 0 0 20px #00BFFF, 0 0 5px #fff;
-        }
-        .dark-mode label {
-            color: #ccc;
-        }
-        .dark-mode input[type="text"] {
-            background-color: rgba(0, 0, 0, 0.3);
-            border-color: rgba(0, 191, 255, 0.5);
-            color: #f0f0f0;
-        }
-        .dark-mode input[type="text"]:focus {
-            border-color: #00BFFF;
-            box-shadow: 0 0 5px rgba(0,191,255,0.5);
-        }
-        .dark-mode input[type="submit"] {
-            border-color: #00BFFF; color: #00BFFF;
-            text-shadow: 0 0 5px rgba(0,191,255,0.5);
-        }
-        .dark-mode input[type="submit"]:hover {
-            background-color: #00BFFF; color: #0a0a0a;
-            box-shadow: 0 0 15px #00BFFF;
-        }
-        .dark-mode #informasi {
-            color: #f44336; /* Merah terang */
-        }
+        .dark-mode #map { border-bottom-color: #333; }
+        .dark-mode .form-container { background-color: #2a2a2a; border-color: #333; }
+        .dark-mode h2, .dark-mode label { color: #f0f0f0; }
+        .dark-mode input[type="text"] { background-color: #333; border-color: #555; color: #f0f0f0; }
+        .dark-mode input[type="text"]:focus { border-color: #007BFF; box-shadow: 0 0 8px rgba(0,123,255,0.5); }
+        .dark-mode input[type="submit"], .dark-mode a.back-button { border-color: #007BFF; color: #fff; background-color: #007BFF; }
+        .dark-mode input[type="submit"]:hover, .dark-mode a.back-button:hover { background-color: #009cff; border-color: #009cff; }
+        .dark-mode a.back-button { background-color: transparent; color: #009cff; border-color: #009cff; }
+        .dark-mode a.back-button:hover { background-color: rgba(0, 156, 255, 0.1); }
+        .dark-mode #informasi { color: #ff8a8a; }
     </style>
 </head>
 <body>
 
+    <div class="theme-switch-wrapper">
+        <span class="theme-switch-label">Mode Gelap</span>
+        <label class="theme-switch" for="theme-toggle">
+            <input type="checkbox" id="theme-toggle" />
+            <span class="slider round"></span>
+        </label>
+    </div>
+
     <div id="map"></div>
     
-    <div class="content-overlay">
-
-        <div class="theme-switch-wrapper">
-            <span class="theme-switch-label">Mode Gelap</span>
-            <label class="theme-switch" for="theme-toggle">
-                <input type="checkbox" id="theme-toggle" />
-                <span class="slider round"></span>
-            </label>
-        </div>
+    <div class="main-content">
 
         <div class="form-container">
             <h2>Form Input Data</h2>
@@ -192,6 +177,7 @@
                 <input type="text" id="jml_ppdk" name="jumlah_penduduk" value="">
                 
                 <input type="submit" value="Submit Data">
+                <a href="../index.php" class="back-button">Kembali</a>
             </form>
             <p id="informasi"></p>
         </div>
@@ -240,7 +226,39 @@
                 themeLabel.textContent = "Mode Terang";
             }
         });
-        // --- Logika untuk menampilkan marker tidak diperlukan di halaman ini ---
+                // --- BARU: Logika untuk menampilkan marker dan popup secara dinamis ---
+        let marker;
+        const longInput = document.getElementById('long');
+        const latInput = document.getElementById('lat');
+        const kecInput = document.getElementById('kec');
+
+        function updateMarker() {
+            const long = parseFloat(longInput.value);
+            const lat = parseFloat(latInput.value);
+            const kec = kecInput.value;
+
+            if (marker) {
+                map.removeLayer(marker);
+            }
+
+            if (!isNaN(lat) && !isNaN(long)) {
+                // Validasi rentang koordinat (opsional tapi bagus)
+                if (lat >= -90 && lat <= 90 && long >= -180 && long <= 180) {
+                    marker = L.marker([lat, long]).addTo(map);
+                    map.setView([lat, long], 15); // Zoom lebih dekat
+
+                    let popupContent = `<b>Koordinat:</b><br>Latitude: ${lat}<br>Longitude: ${long}`;
+                    if (kec) {
+                        popupContent = `<b>Kecamatan: ${kec}</b><br>${popupContent}`;
+                    }
+                    marker.bindPopup(popupContent).openPopup();
+                }
+            }
+        }
+
+        longInput.addEventListener('input', updateMarker);
+        latInput.addEventListener('input', updateMarker);
+        kecInput.addEventListener('input', updateMarker);
         
         
         // --- FUNGSI VALIDASI FORM (DIPERBAIKI) ---

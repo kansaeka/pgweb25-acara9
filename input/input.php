@@ -7,133 +7,112 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <style>
-        /* --- Pengaturan Dasar (Mode Terang/Default) --- */
+        /* --- Pengaturan Dasar & Font --- */
         html, body {
-            margin: 0; padding: 0; height: 100%; width: 100%;
-            font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
-            background-color: #f4f4f4; color: #333;
-            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            background-color: #f4f4f4; 
+            color: #333; 
             transition: background-color 0.3s, color 0.3s;
         }
 
+        /* --- Layout Baru: Peta di Atas --- */
         #map {
-            position: fixed; top: 0; left: 0;
-            width: 100vw; height: 100vh; z-index: 1;
+            width: 100%;
+            height: 40vh;
+            border-bottom: 1px solid #ddd;
         }
 
-        .content-overlay {
-            position: absolute; top: 0; left: 0;
-            width: 100%; height: 100%; z-index: 2;
-            display: flex; flex-direction: column;
-            justify-content: center; /* Vertically center the status box */
+        .main-content {
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            padding: 20px; box-sizing: border-box;
+            padding: 30px 20px;
+            box-sizing: border-box;
         }
 
-        /* --- BARU: CSS UNTUK STATUS BOX --- */
+        /* --- Status Box --- */
         .status-box {
-            width: 80%;
+            width: 90%;
             max-width: 600px;
-            padding: 2.5em;
+            padding: 2em;
             text-align: center;
-            background-color: rgba(255, 255, 255, 0.85);
-            border: 1px solid rgba(0, 123, 255, 0.3);
-            box-shadow: 0 0 20px rgba(0, 123, 255, 0.2);
-            border-radius: 8px;
-            transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-radius: 10px;
         }
 
         .message {
             margin-bottom: 1.5em;
-            font-size: 1.5em;
+            font-size: 1.4em;
             font-weight: 500;
         }
         .success { color: #28a745; }
         .error { color: #dc3545; }
 
         .message::before {
-            font-weight: bold;
+            font-weight: 600;
             margin-right: 0.5em;
         }
         .success::before { content: '✔'; }
         .error::before { content: '✖'; }
 
-        /* --- Tombol/Link (Mode Terang) --- */
+        /* --- Tombol --- */
         a.back-button {
-            display: inline-block; padding: 12px 25px;
-            background-color: transparent; border: 2px solid #007BFF;
-            color: #007BFF; text-decoration: none; border-radius: 5px;
-            transition: all 0.3s ease; font-weight: bold;
-            text-transform: uppercase; letter-spacing: 1px;
-            text-shadow: 0 0 5px rgba(0,123,255,0.5);
+            display: inline-block; 
+            padding: 12px 25px;
+            background-color: #007BFF;
+            border: 2px solid #007BFF;
+            color: #ffffff;
+            text-decoration: none; 
+            border-radius: 8px;
+            transition: all 0.3s ease; 
+            font-weight: 500;
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
         }
         a.back-button:hover {
-            background-color: #007BFF; color: #ffffff;
-            box-shadow: 0 0 15px #007BFF;
+            background-color: #0056b3; 
+            border-color: #0056b3;
         }
 
-        /* --- CSS UNTUK MODE SWITCH --- */
-        .theme-switch-wrapper {
-            position: absolute; top: 20px; right: 40px;
-            z-index: 10; display: flex; align-items: center;
-        }
-        .theme-switch-label {
-            margin-right: 10px; font-size: 0.9em;
-            font-weight: bold; color: #555;
-        }
-        .theme-switch {
-            position: relative; display: inline-block;
-            width: 60px; height: 34px;
-        }
+        /* --- Mode Switch --- */
+        .theme-switch-wrapper { position: fixed; top: 15px; right: 20px; z-index: 10; display: flex; align-items: center; }
+        .theme-switch-label { margin-right: 10px; font-size: 0.9em; font-weight: 500; color: #555; }
+        .theme-switch { position: relative; display: inline-block; width: 50px; height: 28px; }
         .theme-switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute; cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #ccc; transition: .4s; border-radius: 34px;
-        }
-        .slider:before {
-            position: absolute; content: "";
-            height: 26px; width: 26px; left: 4px; bottom: 4px;
-            background-color: white; transition: .4s; border-radius: 50%;
-        }
-        input:checked + .slider { background-color: #00BFFF; }
-        input:checked + .slider:before { transform: translateX(26px); }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 28px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #007BFF; }
+        input:checked + .slider:before { transform: translateX(22px); }
 
-        /* --- CSS UNTUK DARK MODE --- */
-        body.dark-mode {
-            background-color: #0a0a0a; color: #f0f0f0;
-        }
+        /* --- Dark Mode --- */
+        body.dark-mode { background-color: #181818; color: #f0f0f0; }
         .dark-mode .theme-switch-label { color: #f0f0f0; }
-        .dark-mode .status-box {
-            background-color: rgba(10, 20, 40, 0.85);
-            border: 1px solid rgba(0, 191, 255, 0.3);
-            box-shadow: 0 0 20px rgba(0, 191, 255, 0.2);
-        }
+        .dark-mode #map { border-bottom-color: #333; }
+        .dark-mode .status-box { background-color: #2a2a2a; border-color: #333; }
         .dark-mode .success { color: #48ff7b; }
         .dark-mode .error { color: #ff556e; }
-        .dark-mode a.back-button {
-            border-color: #00BFFF; color: #00BFFF;
-            text-shadow: 0 0 5px rgba(0,191,255,0.5);
-        }
-        .dark-mode a.back-button:hover {
-            background-color: #00BFFF; color: #0a0a0a;
-            box-shadow: 0 0 15px #00BFFF;
-        }
+        .dark-mode a.back-button { background-color: #007BFF; border-color: #007BFF; color: #fff; }
+        .dark-mode a.back-button:hover { background-color: #009cff; border-color: #009cff; }
     </style>
 </head>
 <body>
     
+    <div class="theme-switch-wrapper">
+        <span class="theme-switch-label">Mode Gelap</span>
+        <label class="theme-switch" for="theme-toggle">
+            <input type="checkbox" id="theme-toggle" />
+            <span class="slider round"></span>
+        </label>
+    </div>
+
     <div id="map"></div>
     
-    <div class="content-overlay">
-
-        <div class="theme-switch-wrapper">
-            <span class="theme-switch-label">Mode Gelap</span>
-            <label class="theme-switch" for="theme-toggle">
-                <input type="checkbox" id="theme-toggle" />
-                <span class="slider round"></span>
-            </label>
-        </div>
+    <div class="main-content">
 
         <div class="status-box">
             <?php
@@ -154,21 +133,22 @@
 
             // Check connection
             if ($conn->connect_error) {
-                die("<div class='message error'>Koneksi Gagal: " . $conn->connect_error . "</div>");
-            }
-
-            // Gunakan prepared statements untuk keamanan
-            $stmt = $conn->prepare("INSERT INTO data_kecamatan (kecamatan, longitude, latitude, luas, jumlah_penduduk) VALUES (?, ?, ?, ?, ?)");
-            $stmt->bind_param("sdddi", $kecamatan, $longitude, $latitude, $luas, $jumlah_penduduk);
-
-            if ($stmt->execute()) {
-                echo "<div class='message success'>Data berhasil ditambahkan!</div>";
+                // Jangan gunakan die() agar halaman tetap render
+                echo "<div class='message error'>Koneksi Gagal: " . $conn->connect_error . "</div>";
             } else {
-                echo "<div class='message error'>Error: " . $stmt->error . "</div>";
-            }
+                // Gunakan prepared statements untuk keamanan
+                $stmt = $conn->prepare("INSERT INTO data_kecamatan (kecamatan, longitude, latitude, luas, jumlah_penduduk) VALUES (?, ?, ?, ?, ?)");
+                $stmt->bind_param("sdddi", $kecamatan, $longitude, $latitude, $luas, $jumlah_penduduk);
 
-            $stmt->close();
-            $conn->close();
+                if ($stmt->execute()) {
+                    echo "<div class='message success'>Data berhasil ditambahkan!</div>";
+                } else {
+                    echo "<div class='message error'>Error: " . $stmt->error . "</div>";
+                }
+
+                $stmt->close();
+                $conn->close();
+            }
             ?>
             
             <a href="../index.php" class="back-button">Kembali ke Halaman Utama</a>
